@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronoanálise Pro V2</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <script type="module" src="src/main.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>Cronoanálise Pro <span class="badge">V2.0</span></h1>
+            <div id="connection-status" class="status-online">Modo Local Protegido (IndexedDB)</div>
+        </header>
+
+        <main class="app-grid">
+            <section class="card control-panel">
+                <h2>Cronómetro de Ciclos</h2>
+                <div class="timer-display" id="main-timer">00:00.00</div>
+                
+                <div class="button-group">
+                    <button id="btn-start" class="btn btn-success">Iniciar (Space)</button>
+                    <button id="btn-pause" class="btn btn-warning" disabled>Pausar</button>
+                    <button id="btn-cycle" class="btn btn-primary" disabled>Gravar Ciclo (Enter)</button>
+                    <button id="btn-reset" class="btn btn-danger">Reset Total</button>
+                </div>
+            </section>
+
+            <section class="card sensor-panel">
+                <h2>Sensor Óptico Autónomo</h2>
+                <div class="video-container">
+                    <video id="sensor-video" autoplay playsinline muted></video>
+                    <canvas id="sensor-canvas"></canvas>
+                </div>
+                <div class="sensor-controls">
+                    <button id="btn-toggle-sensor" class="btn btn-secondary">Ativar Sensor</button>
+                    <div class="slider-group">
+                        <label for="sensor-sensibility">Sensibilidade:</label>
+                        <input type="range" id="sensor-sensibility" min="10" max="90" value="70">
+                    </div>
+                </div>
+            </section>
+
+            <section class="card metrics-panel">
+                <h2>Indicadores de Performance</h2>
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <span class="metric-label">Estabilidade Industrial</span>
+                        <span class="metric-value" id="metric-stability">100,0%</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Total de Ciclos</span>
+                        <span class="metric-value" id="metric-total-cycles">0</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Tempo Médio (MCT)</span>
+                        <span class="metric-value" id="metric-avg-time">00:00</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card history-panel">
+                <h2>Ciclos Registados</h2>
+                <div class="table-responsive">
+                    <table id="table-cycles">
+                        <thead>
+                            <tr>
+                                <th>Nº</th>
+                                <th>Duração</th>
+                                <th>Hora do Registo</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="list-cycles">
+                            </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
