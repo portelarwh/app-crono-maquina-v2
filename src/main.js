@@ -1,4 +1,5 @@
 // src/main.js
+import { generateWhatsAppText, exportPDFWithCanvas } from './utils/reports.js';
 import { appState } from './core/state.js';
 import { machineSensor } from './sensors/light-trigger.js';
 import { formatClock, formatNumber } from './utils/formatters.js';
@@ -17,6 +18,9 @@ const dom = {
     sliderSensibility: document.getElementById('sensor-sensibility'),
     listCycles: document.getElementById('list-cycles'),
     listInterruptions: document.getElementById('list-interruptions'),
+    btnExportPDF: document.getElementById('btn-export-pdf'),
+    btnShareWhatsapp: document.getElementById('btn-share-whatsapp'),
+    printArea: document.getElementById('print-area'),
     
     // Indicadores OEE
     metricOee: document.getElementById('metric-oee'),
@@ -141,11 +145,12 @@ function renderUI(state) {
 
 // Configuração dos Listeners de Ações
 function setupEventListeners() {
+    // 1. Controles do Cronômetro
     dom.btnStart.addEventListener('click', () => appState.startTimer());
     dom.btnPause.addEventListener('click', () => appState.pauseTimer());
     dom.btnCycle.addEventListener('click', () => appState.recordCycle());
     
-    // Controlo do Formulário de Parâmetros Operacionais
+    // 2. Controlo do Formulário de Parâmetros Operacionais
     dom.formConfig.addEventListener('submit', (e) => {
         e.preventDefault();
         appState.updateConfig({
@@ -157,7 +162,7 @@ function setupEventListeners() {
         alert('Parâmetros industriais atualizados com sucesso!');
     });
 
-    // Controlo do Modal de Paradas
+    // 3. Controlo do Modal de Paradas
     dom.btnStopLoss.addEventListener('click', () => { dom.modalInterruption.style.display = 'flex'; });
     dom.btnCloseModal.addEventListener('click', () => { dom.modalInterruption.style.display = 'none'; });
     
@@ -172,7 +177,7 @@ function setupEventListeners() {
         dom.modalInterruption.style.display = 'none';
     });
 
-    // Delegação de cliques para deleções
+    // 4. Delegação de cliques para exclusões (Ciclos e Paradas)
     dom.listCycles.addEventListener('click', (e) => {
         if (e.target.classList.contains('btn-del-cycle')) appState.removeCycle(e.target.dataset.id);
     });
@@ -180,7 +185,7 @@ function setupEventListeners() {
         if (e.target.classList.contains('btn-del-int')) appState.removeInterruption(e.target.dataset.id);
     });
 
-    // Sensor de Câmera
+    // 5. Sensor de Câmera
     dom.btnToggleSensor.addEventListener('click', async () => {
         if (machineSensor.isActive) {
             machineSensor.stop();
@@ -199,12 +204,12 @@ function setupEventListeners() {
         }
     });
 
-    // Atualização da sensibilidade do sensor
+    // 6. Atualização da sensibilidade do sensor
     dom.sliderSensibility.addEventListener('input', (e) => {
         machineSensor.setSensibility(parseInt(e.target.value, 10));
     });
 
-    // Atalhos de Teclado
+    // 7. Atalhos de Teclado
     window.addEventListener('keydown', (e) => {
         if (e.code === 'Space') {
             e.preventDefault();
@@ -219,9 +224,26 @@ function setupEventListeners() {
         }
     });
 
-    // Feedback visual do sensor óptico
+    // 8. Feedback visual do sensor óptico
     window.addEventListener('sensor-triggered', () => {
         dom.timer.style.color = '#00b37e';
         setTimeout(() => { dom.timer.style.color = '#fff'; }, 200);
+    });
+
+    // 9. Ações de Exportação e Relatórios
+    dom.btnShareWhatsapp.addEventListener('click', () => {
+        const text = generateWhatsAppText(appState.state);
+        const url = `https://api.whatsapp.com/send?text=${text}`;
+        window.open(url, '_blank');
+    });
+
+    dom.btnExportPDF.addEventListener('click', async () => {
+        dom.btnExportPDF.textContent = "A processar...";
+        dom.btnExportPDF.disabled = true;
+        
+        await exportPDFWithCanvas(dom.printArea);
+        
+        dom.btnExportPDF.textContent = "Exportar PDF Técnico";
+        dom.btnExportPDF.disabled = false;
     });
 }

@@ -7,6 +7,9 @@
     <title>Cronoanálise Pro V2</title>
     <link rel="stylesheet" href="styles/main.css">
     <script type="module" src="src/main.js"></script>
+    <script src="assets/lib/jspdf.umd.min.js"></script>
+    <script src="assets/lib/html2canvas.min.js"></script>
+    <script type="module" src="src/main.js"></script>
 </head>
 <body>
     <div class="app-container">
@@ -67,7 +70,7 @@
         </div>
     </section>
 
-    <section class="card metrics-panel">
+   <section class="card metrics-panel" id="print-area">
         <h2>Indicadores de Performance e OEE</h2>
         <div class="metrics-grid" style="grid-template-columns: repeat(2, 1fr);">
             <div class="metric-box">
@@ -94,6 +97,12 @@
                 <span class="metric-label">Total de Peças Boas</span>
                 <span class="metric-value" id="metric-total-cycles">0</span>
             </div>
+        </div>
+        
+        <div class="button-group" style="margin-top: 16px; border-top: 1px solid #29292e; padding-top: 16px;">
+            <button id="btn-export-pdf" class="btn btn-secondary" style="background:#202024; border:1px solid #29292e;">Exportar PDF Técnico</button>
+            <button id="btn-share-whatsapp" class="btn btn-success" style="background:#25d366;">Enviar p/ WhatsApp</button>
+     
         </div>
     </section>
 
