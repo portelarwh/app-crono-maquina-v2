@@ -41,7 +41,32 @@ const dom = {
     btnCloseModal: document.getElementById('btn-close-modal')
 };
 
+// Inicialização da Aplicação
 document.addEventListener('DOMContentLoaded', async () => {
+    
+    // 1. CÓDIGO DO SERVICE WORKER (PWA)
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+            .then(() => console.log('Service Worker V2 registrado com sucesso!'))
+            .catch(err => console.error('Falha ao registrar Service Worker:', err));
+    }
+
+    // 2. MONITOR DE CONECTIVIDADE VISUAL
+    const statusEl = document.getElementById('connection-status');
+    const updateOnlineStatus = () => {
+        if (navigator.onLine) {
+            statusEl.textContent = 'Modo Local Protegido (Online)';
+            statusEl.style.color = 'var(--color-success)';
+        } else {
+            statusEl.textContent = 'Modo Chão de Fábrica (100% Offline)';
+            statusEl.style.color = 'var(--color-warning)';
+        }
+    };
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus(); // Executa a primeira verificação
+
+    // 3. INICIALIZAÇÃO DO ESTADO
     await appState.initialize();
     
     // Sincroniza inputs da UI com o estado que estava salvo no DB
@@ -51,6 +76,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupEventListeners();
 });
 
+// Preenche os campos do formulário com as configurações salvas
 function populateConfigInputs(cfg) {
     dom.cfgTakt.value = cfg.taktTimeAlvo;
     dom.cfgDispo.value = cfg.tempoDisponivel;
@@ -58,6 +84,7 @@ function populateConfigInputs(cfg) {
     dom.cfgDefeitos.value = cfg.pecasDefeituosas;
 }
 
+// Atualização Visual Automatizada (Reativa)
 function renderUI(state) {
     dom.timer.textContent = formatClock(state.elapsedTime, true);
     dom.btnStart.disabled = state.isTiming;
@@ -112,6 +139,7 @@ function renderUI(state) {
     dom.metricQuality.textContent = `${formatNumber(oeeResults.qualidade * 100, 100, 1)}%`;
 }
 
+// Configuração dos Listeners de Ações
 function setupEventListeners() {
     dom.btnStart.addEventListener('click', () => appState.startTimer());
     dom.btnPause.addEventListener('click', () => appState.pauseTimer());
@@ -152,7 +180,7 @@ function setupEventListeners() {
         if (e.target.classList.contains('btn-del-int')) appState.removeInterruption(e.target.dataset.id);
     });
 
-    // Sensor e Atalhos de Teclado mantidos idênticos...
+    // Sensor de Câmera
     dom.btnToggleSensor.addEventListener('click', async () => {
         if (machineSensor.isActive) {
             machineSensor.stop();
@@ -169,5 +197,31 @@ function setupEventListeners() {
                 dom.btnToggleSensor.className = 'btn btn-danger';
             }
         }
+    });
+
+    // Atualização da sensibilidade do sensor
+    dom.sliderSensibility.addEventListener('input', (e) => {
+        machineSensor.setSensibility(parseInt(e.target.value, 10));
+    });
+
+    // Atalhos de Teclado
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+            e.preventDefault();
+            if (appState.state.isTiming) {
+                appState.pauseTimer();
+            } else {
+                appState.startTimer();
+            }
+        } else if (e.code === 'Enter' && appState.state.isTiming) {
+            e.preventDefault();
+            appState.recordCycle();
+        }
+    });
+
+    // Feedback visual do sensor óptico
+    window.addEventListener('sensor-triggered', () => {
+        dom.timer.style.color = '#00b37e';
+        setTimeout(() => { dom.timer.style.color = '#fff'; }, 200);
     });
 }

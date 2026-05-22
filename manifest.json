@@ -1,0 +1,21 @@
+{
+  "short_name": "CronoProV2",
+  "name": "Cronoanálise Pro V2 — Industrial",
+  "icons": [
+    {
+      "src": "assets/Icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "assets/Icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#121214",
+  "theme_color": "#00875f",
+  "display": "standalone",
+  "orientation": "portrait-primary"
+}
