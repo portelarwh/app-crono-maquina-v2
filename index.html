@@ -14,70 +14,153 @@
             <div id="connection-status" class="status-online">Modo Local Protegido (IndexedDB)</div>
         </header>
 
-        <main class="app-grid">
-            <section class="card control-panel">
-                <h2>Cronómetro de Ciclos</h2>
-                <div class="timer-display" id="main-timer">00:00.00</div>
-                
-                <div class="button-group">
-                    <button id="btn-start" class="btn btn-success">Iniciar (Space)</button>
-                    <button id="btn-pause" class="btn btn-warning" disabled>Pausar</button>
-                    <button id="btn-cycle" class="btn btn-primary" disabled>Gravar Ciclo (Enter)</button>
-                    <button id="btn-reset" class="btn btn-danger">Reset Total</button>
-                </div>
-            </section>
+       <main class="app-grid">
+    
+    <section class="card config-panel">
+        <h2>Parâmetros de Engenharia</h2>
+        <form id="form-config" class="form-container">
+            <div class="input-group">
+                <label for="cfg-takt">Takt Time Alvo (segundos/peça):</label>
+                <input type="number" id="cfg-takt" min="0" step="0.1" value="10">
+            </div>
+            <div class="input-group">
+                <label for="cfg-dispo">Tempo de Turno Disponível (minutos):</label>
+                <input type="number" id="cfg-dispo" min="0" value="480">
+            </div>
+            <div class="input-group">
+                <label for="cfg-planejado">Paradas Planejadas (minutos):</label>
+                <input type="number" id="cfg-planejado" min="0" value="30">
+            </div>
+            <div class="input-group">
+                <label for="cfg-defeitos">Peças Defeituosas (Refugo):</label>
+                <input type="number" id="cfg-defeitos" min="0" value="0">
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 10px; width: 100%;">Atualizar Parâmetros</button>
+        </form>
+    </section>
 
-            <section class="card sensor-panel">
-                <h2>Sensor Óptico Autónomo</h2>
-                <div class="video-container">
-                    <video id="sensor-video" autoplay playsinline muted></video>
-                    <canvas id="sensor-canvas"></canvas>
-                </div>
-                <div class="sensor-controls">
-                    <button id="btn-toggle-sensor" class="btn btn-secondary">Ativar Sensor</button>
-                    <div class="slider-group">
-                        <label for="sensor-sensibility">Sensibilidade:</label>
-                        <input type="range" id="sensor-sensibility" min="10" max="90" value="70">
-                    </div>
-                </div>
-            </section>
+    <section class="card control-panel">
+        <h2>Cronómetro de Ciclos</h2>
+        <div class="timer-display" id="main-timer">00:00.00</div>
+        
+        <div class="button-group">
+            <button id="btn-start" class="btn btn-success">Iniciar (Space)</button>
+            <button id="btn-pause" class="btn btn-warning" disabled>Pausar</button>
+            <button id="btn-cycle" class="btn btn-primary" disabled>Gravar Ciclo (Enter)</button>
+            <button id="btn-stop-loss" class="btn btn-danger" style="background: #e24c4c;">Registar Parada</button>
+        </div>
+    </section>
 
-            <section class="card metrics-panel">
-                <h2>Indicadores de Performance</h2>
-                <div class="metrics-grid">
-                    <div class="metric-box">
-                        <span class="metric-label">Estabilidade Industrial</span>
-                        <span class="metric-value" id="metric-stability">100,0%</span>
-                    </div>
-                    <div class="metric-box">
-                        <span class="metric-label">Total de Ciclos</span>
-                        <span class="metric-value" id="metric-total-cycles">0</span>
-                    </div>
-                    <div class="metric-box">
-                        <span class="metric-label">Tempo Médio (MCT)</span>
-                        <span class="metric-value" id="metric-avg-time">00:00</span>
-                    </div>
-                </div>
-            </section>
+    <section class="card sensor-panel">
+        <h2>Sensor Óptico Autónomo</h2>
+        <div class="video-container">
+            <video id="sensor-video" autoplay playsinline muted></video>
+            <canvas id="sensor-canvas"></canvas>
+        </div>
+        <div class="sensor-controls">
+            <button id="btn-toggle-sensor" class="btn btn-secondary">Ativar Sensor</button>
+            <div class="slider-group">
+                <label for="sensor-sensibility">Sensibilidade:</label>
+                <input type="range" id="sensor-sensibility" min="10" max="90" value="70">
+            </div>
+        </div>
+    </section>
 
-            <section class="card history-panel">
-                <h2>Ciclos Registados</h2>
-                <div class="table-responsive">
-                    <table id="table-cycles">
-                        <thead>
-                            <tr>
-                                <th>Nº</th>
-                                <th>Duração</th>
-                                <th>Hora do Registo</th>
-                                <th>Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="list-cycles">
-                            </tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
+    <section class="card metrics-panel">
+        <h2>Indicadores de Performance e OEE</h2>
+        <div class="metrics-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="metric-box">
+                <span class="metric-label">OEE Global</span>
+                <span class="metric-value" id="metric-oee" style="color: #00b37e; font-size: 2rem;">0,0%</span>
+            </div>
+            <div class="metric-box">
+                <span class="metric-label">Estabilidade Industrial</span>
+                <span class="metric-value" id="metric-stability">100,0%</span>
+            </div>
+            <div class="metric-box">
+                <span class="metric-label">Disponibilidade</span>
+                <span class="metric-value" id="metric-availability">100,0%</span>
+            </div>
+            <div class="metric-box">
+                <span class="metric-label">Performance</span>
+                <span class="metric-value" id="metric-performance">0,0%</span>
+            </div>
+            <div class="metric-box">
+                <span class="metric-label">Qualidade</span>
+                <span class="metric-value" id="metric-quality">100,0%</span>
+            </div>
+            <div class="metric-box">
+                <span class="metric-label">Total de Peças Boas</span>
+                <span class="metric-value" id="metric-total-cycles">0</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="card history-panel" style="grid-column: 1 / -1;">
+        <h2>Eventos e Paradas Registadas</h2>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Tipo de Evento</th>
+                        <th>Motivo / Justificação</th>
+                        <th>Duração afetada</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="list-interruptions">
+                    </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card history-panel" style="grid-column: 1 / -1;">
+        <h2>Ciclos Individuais da Máquina</h2>
+        <div class="table-responsive">
+            <table id="table-cycles">
+                <thead>
+                    <tr>
+                        <th>Nº Ciclo</th>
+                        <th>Duração (MCT)</th>
+                        <th>Hora exata</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="list-cycles">
+                    </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div id="modal-interruption" class="modal-backdrop" style="display: none;">
+    <div class="modal-content">
+        <h3>Registar Parada de Linha</h3>
+        <form id="form-interruption">
+            <div class="input-group">
+                <label for="int-type">Categoria da Perda (TPS):</label>
+                <select id="int-type" style="width:100%; padding:10px; background:#202024; color:#fff; border:1px solid #29292e;">
+                    <option value="micro">Microparada (&lt; 2 min)</option>
+                    <option value="falha">Quebra / Falha Mecânica</option>
+                    <option value="setup">Setup / Troca de Ferramental</option>
+                </select>
+            </div>
+            <div class="input-group" style="margin-top:10px;">
+                <label for="int-reason">Justificação / Motivo:</label>
+                <input type="text" id="int-reason" placeholder="Ex: Ajuste de guias, Falha de insumo..." required style="width:96%; padding:10px; background:#202024; color:#fff; border:1px solid #29292e;">
+            </div>
+            <div class="input-group" style="margin-top:10px;">
+                <label for="int-duration">Duração da Parada (em minutos):</label>
+                <input type="number" id="int-duration" min="0.1" step="0.1" value="5" style="width:96%; padding:10px; background:#202024; color:#fff; border:1px solid #29292e;">
+            </div>
+            <div class="button-group" style="margin-top:20px;">
+                <button type="submit" class="btn btn-success">Confirmar Lançamento</button>
+                <button type="button" id="btn-close-modal" class="btn btn-secondary">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
     </div>
 </body>
 </html>
